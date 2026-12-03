@@ -24,6 +24,9 @@ img.appendix{width:100%;height:auto;border-radius:9px;margin-top:10px}
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e0e6eb;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
 footer button{border:0;background:none;color:#536b7d;font-size:11px;padding:4px 8px}footer button b{display:block;font-size:18px;font-weight:500;margin-bottom:2px}
 .hidden{display:none!important}
+.brand{font-size:27px;font-weight:900}
+h2,#rtitle{font-size:22px;font-weight:800}
+.content h3{font-size:18px;font-weight:800;margin:14px 0 0}
 </style></head><body>
 <header><div class="brand">OIL & GAS LABORATORY</div><div class="credit">by Amir Hasan</div><div class="tag">PETROLEUM • CRUDE OIL • CONDENSATE • NATURAL GAS</div></header>
 <main>
@@ -57,8 +60,9 @@ function renderList(){
  $('#list').innerHTML=rows.length?rows.map(s=>`<div class="card item" data-id="${s.id}"><div class="num">${s.id==='appendix'?'A':s.id==='intro'?'i':s.id.slice(2)}</div><div><h3>${escapeHTML(s.title)}</h3><p>${escapeHTML(s.subtitle)} · Hal. ${s.start}${s.end!==s.start?'–'+s.end:''}</p></div><div class="chev">›</div></div>`).join(''):'<div class="empty">Tidak ada materi yang cocok.</div>';
  document.querySelectorAll('.item').forEach(el=>el.onclick=()=>openSection(el.dataset.id));
 }
+function formatText(raw){let end=true,out=[];(raw||'').split('\n').forEach(l=>{const t=l.trim();if(!t){end=true;return;}const e=escapeHTML(t),isHead=end&&t.length<=65&&/^[A-Z0-9]/.test(t)&&!/[.,;:?!]$/.test(t)&&!/^[A-Z][A-Za-z0-9\s\/()&-]{2,40}:/.test(t);if(isHead){out.push(`<h3>${e}</h3>`);end=true;}else if(end||/^(?:[-•*]|\d+[.)])\s/.test(t)||/^[A-Z][A-Za-z0-9\s\/()&-]{2,45}:/.test(t)){out.push(e);end=/[.?!:]$/.test(t);}else{out[out.length-1]+=' '+e;end=/[.?!:]$/.test(t);}});return out.join('\n');}
 function openSection(id){
- current=DB.sections.find(s=>s.id===id); if(!current)return;
+current=DB.sections.find(s=>s.id===id); if(!current)return;
  persist('og_recent',[id,...recent().filter(x=>x!==id)].slice(0,12));
  $('#home').classList.add('hidden');$('#reader').classList.remove('hidden');
  $('#rtitle').textContent=current.title;$('#rsub').textContent=current.subtitle;
@@ -66,7 +70,7 @@ function openSection(id){
  let out='';
  for(let n=current.start;n<=current.end;n++){
   const p=DB.pages[n-1];
-  out+=`<article class="page"><div class="content">${escapeHTML(p.text||'')}</div><div class="pagefoot"><span>Halaman sumber ${n}</span><span>Oil & Gas Laboratory</span></div>${n>=25?`<img class="appendix" src="images/lampiran-${n-24}.jpg" alt="Dokumentasi fasilitas halaman ${n}">`:''}</article>`;
+  out+=`<article class="page"><div class="content">${formatText(p.text||'')}</div><div class="pagefoot"><span>Halaman sumber ${n}</span><span>Oil & Gas Laboratory</span></div>${n>=25?`<img class="appendix" src="images/lampiran-${n-24}.jpg" alt="Dokumentasi fasilitas halaman ${n}">`:''}</article>`;
  }
  $('#pages').innerHTML=out;
 }
